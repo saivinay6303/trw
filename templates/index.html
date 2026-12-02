@@ -1,0 +1,226 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>India Crime Prediction and Hotspot Mapping</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>India Crime Prediction & Hotspot Mapping</h1>
+        <p>India-wide crime analysis, district filters and ML predictions</p>
+    </div>
+
+    <span id="sourceBadge" class="badge">
+        Loading data source...
+    </span>
+</header>
+
+<main>
+
+    <section class="panel filters">
+
+        <label>
+            State / Union Territory
+            <select id="state">
+                <option value="All">All States / UTs</option>
+                {% for s in states %}
+                <option value="{{ s }}">{{ s }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            District
+            <select id="district">
+                <option value="All">All Districts</option>
+            </select>
+        </label>
+
+        <label>
+            Crime Category
+            <select id="category">
+                <option value="All">All Categories</option>
+                {% for c in categories %}
+                <option value="{{ c }}">{{ c }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            Year
+            <select id="year">
+                <option value="All">All Years</option>
+            </select>
+        </label>
+
+        <button id="apply">Apply Filters</button>
+
+    </section>
+
+    <section class="notice">
+        <strong>Data transparency:</strong>
+        Built-in records are synthetic demonstration data, not actual police reports.
+        Imported public datasets are identified separately.
+        This application does not provide live police feeds.
+    </section>
+
+    <section class="layout">
+
+        <div class="panel">
+            <h2>India Crime Hotspot Map</h2>
+            <p class="muted">
+                Explore state and district-level aggregate crime records.
+                District markers use supplied coordinates when available.
+                Otherwise, state reference coordinates may be displayed.
+            </p>
+            <div id="map"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Crime Records</h2>
+            <div class="metric" id="recordCount">—</div>
+            <div id="tableWrap" class="tablewrap"></div>
+        </div>
+
+    </section>
+
+    <!-- CRIME ANALYTICS DASHBOARD -->
+    <section class="panel analytics-section">
+
+        <h2>Crime Analytics Dashboard</h2>
+
+        <p class="muted">
+            Charts update when you change the state, district or crime category.
+            The year-wise trend displays all available years.
+        </p>
+
+        <div class="analytics-summary">
+            <div class="analytics-card">
+                <span>Total cases in current analytics selection</span>
+                <strong id="analyticsTotal">—</strong>
+            </div>
+            <div class="analytics-card">
+                <span>Data source</span>
+                <strong id="analyticsSource">Loading...</strong>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+
+            <div class="chart-card">
+                <h3>Year-wise Crime Trend</h3>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Crime Category Comparison</h3>
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Top 10 Crime Hotspot Districts</h3>
+                <div class="chart-container">
+                    <canvas id="districtChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Top 10 States / Union Territories</h3>
+                <div class="chart-container">
+                    <canvas id="stateChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <p id="analyticsMessage" class="muted"></p>
+
+    </section>
+
+    <!-- MACHINE LEARNING -->
+    <section class="panel">
+
+        <h2>Crime Prediction Using Machine Learning</h2>
+
+        <p class="muted">
+            Random Forest estimate based on historical annual
+            aggregate crime counts for the selected filters.
+        </p>
+
+        <button id="predict">Predict Next Year</button>
+
+        <div id="prediction" class="prediction">
+            Select your filters and run a prediction.
+        </div>
+
+    </section>
+
+    <!-- CSV IMPORT -->
+    <section class="panel">
+
+        <h2>Import Public Crime Dataset</h2>
+
+        <p>
+            Required CSV columns:
+            <code>state, year, category, cases</code>
+        </p>
+
+        <p>
+            Optional columns:
+            <code>district, latitude, longitude</code>
+        </p>
+
+        <form id="upload">
+            <input type="file" name="file" accept=".csv" required>
+            <button type="submit">Import Dataset</button>
+        </form>
+
+        <button class="secondary" id="reset" type="button">
+            Use Synthetic Demo Data
+        </button>
+
+        <p id="uploadMsg" class="muted"></p>
+
+        <p>
+            Public data sources:
+            <a href="https://ncrb.gov.in/" target="_blank" rel="noopener">NCRB</a>
+            |
+            <a href="https://data.gov.in/" target="_blank" rel="noopener">data.gov.in</a>
+        </p>
+
+    </section>
+
+    <footer>
+        Intelligent Crime Prediction and Hotspot Mapping Project.
+        For research and demonstration only.
+        Aggregate predictions are not individual risk scores
+        or evidence of criminal activity.
+    </footer>
+
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- Chart.js library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>
